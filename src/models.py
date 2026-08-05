@@ -1,9 +1,12 @@
 from pydantic import BaseModel, Field
+from dataclasses import dataclass
 from typing import List, Optional, Dict, Any, Literal
 from datetime import datetime
 import uuid
 
-# --- Strict Typing ---
+# ==========================================
+# STRICT TYPING & LITERALS
+# ==========================================
 CategoryType = Literal["AI Readability", "Entity Clarity", "Citeability"]
 SeverityType = Literal["Critical", "Warning", "Info", "Passed"]
 ImpactType = Literal["High", "Medium", "Low"]
@@ -11,8 +14,20 @@ EffortType = Literal["High", "Medium", "Low"]
 PriorityType = Literal[1, 2, 3, 4, 5]  # 1 = Do it Monday morning, 5 = Someday
 
 # ==========================================
-# 1. NEUTRAL EXTRACTION MODELS (Just Facts)
+# 1. NETWORK & EXTRACTION MODELS (Just Facts)
 # ==========================================
+@dataclass
+class FetchResult:
+    """Raw result from the network fetcher."""
+    url: str
+    final_url: Optional[str] = None
+    status_code: Optional[int] = None
+    html: Optional[str] = None
+    headers: Optional[Dict[str, str]] = None
+    error: Optional[str] = None
+    is_access_blocked: bool = False
+    response_time_ms: Optional[float] = None
+
 class ContactInfo(BaseModel):
     name: Optional[str] = None
     address: Optional[str] = None
@@ -28,17 +43,17 @@ class PageData(BaseModel):
     url: str
     title: Optional[str] = None
     meta_description: Optional[str] = None
+    canonical_url: Optional[str] = None
+    language: Optional[str] = None
     
     # Structural facts
-    h1_tags: List[str] = Field(default_factory=list)
-    h2_tags: List[str] = Field(default_factory=list)
-    h3_tags: List[str] = Field(default_factory=list)
-    semantic_tags_found: List[str] = Field(default_factory=list, description="e.g., ['main', 'article', 'header']")
+    headings: Dict[str, List[str]] = Field(default_factory=dict)
+    semantic_elements: List[str] = Field(default_factory=list, description="e.g., ['main', 'article']")
     
     # Content facts
     paragraphs: List[str] = Field(default_factory=list)
     lists: List[List[str]] = Field(default_factory=list)
-    tables_html: List[str] = Field(default_factory=list)
+    tables: List[List[List[str]]] = Field(default_factory=list) # Structured 2D array
     word_count: int = 0
     
     # Entity & Meta facts
@@ -51,7 +66,6 @@ class PageData(BaseModel):
     # Meta / Error Handling
     is_access_blocked: bool = False
     error_message: Optional[str] = None
-
 
 # ==========================================
 # 2. FINDINGS & FIXES (The Evaluation)
@@ -79,7 +93,6 @@ class Finding(BaseModel):
     deduction: float = Field(ge=0, description="Points to deduct from category max_score")
     evidence: List[Evidence] = Field(default_factory=list)
     fixes: List[FixRecommendation] = Field(default_factory=list)
-
 
 # ==========================================
 # 3. SCORING & FINAL RESULT (The Product)
@@ -109,3 +122,15 @@ class AuditResult(BaseModel):
     executive_summary: ExecutiveSummary
     pages_analyzed: List[PageData] = Field(default_factory=list)
     errors: List[str] = Field(default_factory=list)
+
+# ==========================================
+# 4. UI / PIPELINE ARTIFACTS (Phase 9 Polish)
+# ==========================================
+class AuditArtifacts(BaseModel):
+    """The complete output of an audit, ready for any UI or CLI. 
+    Decouples the pipeline from file I/O."""
+    audit_result: AuditResult
+    html_content: str
+    json_content: str
+    html_filename: str
+    json_filename: str

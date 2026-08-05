@@ -44,3 +44,38 @@ CATEGORY_WEIGHTS = {
     "Entity Clarity": 35.0,
     "Citeability": 25.0,
 }
+
+
+# ==========================================
+# CITEABILITY CHECK
+# ==========================================
+CITEABILITY = {
+    # --- Deductions ---
+    "LIST_DEDUCTION": 5.0,
+    "TABLE_DEDUCTION": 5.0,
+    "FAQ_DEDUCTION": 6.0,
+    "FACT_DEDUCTION": 5.0,
+    "DEFINITION_DEDUCTION": 4.0,
+    "CHUNK_DEDUCTION": 4.0,
+    "DUPLICATE_DEDUCTION": 3.0,
+    "SOURCE_DENSITY_DEDUCTION": 5.0,
+
+    # --- Thresholds ---
+    "MIN_FACT_COUNT": 5,
+    "MIN_LISTS": 1,
+    "MIN_TABLES": 1,
+    "FAQ_KEYWORDS": ["faq", "frequently asked questions", "common questions", "q&a", "got questions"],
+    
+    # Regex patterns for facts and definitions
+    "FACT_PATTERNS": [
+        r'\b\d+(?:\.\d+)?%',       # Percentages (25%)
+        r'\b\d{4}\b',              # Years (2022)
+        r'\b\d+\+',                # Quantities (500+)
+        r'\$\d+',                  # Currency ($100)
+        r'\b\d+(?:,\d+)+\b'        # Large numbers (10,000)
+    ],
+    "DEFINITION_PATTERNS": [
+        r'what is [a-z\s]+\?',     # "What is X?"
+        r'[A-Z][a-zA-Z\s]+ is (a|an|the) ' # "X is a Y"
+    ]
+}
