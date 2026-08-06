@@ -1,4 +1,5 @@
 import time
+import logging
 from typing import List, Optional
 from src.models import PageData, Finding, CategoryScore, AuditResult, ExecutiveSummary
 from src.checks.base import BaseCheck
@@ -8,6 +9,9 @@ from src.checks.citeability import CiteabilityCheck
 from src.scoring.engine import CATEGORY_WEIGHTS, calculate_category_score, calculate_overall_score, get_priority_actions
 from src.fetcher import fetch_page
 from src.extractor import extract_page_data
+from src.llm.analysis import generate_executive_summary as llm_generate_summary
+
+logger = logging.getLogger(__name__)
 
 
 def run_audit(url: str, use_llm: bool = True) -> AuditResult:
@@ -52,6 +56,7 @@ def run_audit(url: str, use_llm: bool = True) -> AuditResult:
             findings = check.run(pages)
             all_findings.extend(findings)
         except Exception as e:
+            logger.exception(f"Check {check.name} failed: {e}")
             errors.append(f"Check {check.name} failed: {str(e)}")
     
     # 6. Calculate Scores
@@ -73,7 +78,7 @@ def run_audit(url: str, use_llm: bool = True) -> AuditResult:
     
     # 7. Generate Executive Summary
     priority_actions = get_priority_actions(all_findings)
-    summary = _generate_summary(overall_score, max_possible_score, category_scores, priority_actions, use_llm)
+    summary = _generate_summary(url, overall_score, max_possible_score, category_scores, priority_actions, use_llm)
     
     return AuditResult(
         url=url,
@@ -88,6 +93,7 @@ def run_audit(url: str, use_llm: bool = True) -> AuditResult:
 
 
 def _generate_summary(
+    url: str,
     overall_score: float,
     max_score: float,
     category_scores: List[CategoryScore],
@@ -95,32 +101,58 @@ def _generate_summary(
     use_llm: bool
 ) -> ExecutiveSummary:
     """Generate executive summary from audit results."""
+    
+    # Try LLM if enabled and available
+    if use_llm:
+        try:
+            return llm_generate_summary(url, overall_score, max_score, category_scores, priority_actions)
+        except Exception as e:
+            logger.warning(f"LLM summary failed: {e}. Falling back to heuristic.")
+    
+    # Heuristic fallback (deterministic, no LLM required)
+    return _heuristic_summary(overall_score, max_score, category_scores, priority_actions)
+
+
+def _heuristic_summary(
+    overall_score: float,
+    max_score: float,
+    category_scores: List[CategoryScore],
+    priority_actions: list,
+) -> ExecutiveSummary:
+    """Deterministic fallback when LLM is unavailable."""
     pct = (overall_score / max_score * 100) if max_score > 0 else 0
     
     # Determine overall message based on score
     if pct >= 80:
-        overall_message = "Your site is well-optimized for AI search engines."
+        overall_message = f"Your website scores {overall_score:.0f}/{max_score:.0f} on AI visibility. You have a strong foundation, but there are still opportunities to improve how AI engines cite your content."
     elif pct >= 60:
-        overall_message = "Your site has good foundations but needs improvements."
+        overall_message = f"Your website scores {overall_score:.0f}/{max_score:.0f} on AI visibility. AI engines can partially read your site, but critical gaps are preventing them from confidently recommending your business."
     else:
-        overall_message = "Your site needs significant work to be AI-search ready."
+        overall_message = f"Your website scores {overall_score:.0f}/{max_score:.0f} on AI visibility. Significant structural issues are making your business nearly invisible to AI search engines like ChatGPT and Perplexity."
     
     # Identify strengths and weaknesses
     strengths = []
     weaknesses = []
     for cat in category_scores:
         cat_pct = (cat.score / cat.weight * 100) if cat.weight > 0 else 0
-        if cat_pct >= 80:
-            strengths.append(f"{cat.name}: {round(cat_pct)}%")
-        elif cat_pct < 60:
-            weaknesses.append(f"{cat.name}: {round(cat_pct)}%")
+        if cat_pct >= 70:
+            strengths.append(f"{cat.name} is well-optimized ({cat.score:.0f}/{cat.weight:.0f})")
+        elif cat_pct < 50:
+            weaknesses.append(f"{cat.name} needs urgent attention ({cat.score:.0f}/{cat.weight:.0f})")
+    
+    if not strengths:
+        strengths = ["No category scored above 70% yet — but the fixes below will change that quickly."]
+    if not weaknesses:
+        weaknesses = ["All categories show room for improvement."]
     
     # Next steps from priority actions
-    next_steps = [action.action for action in priority_actions[:5]]
+    next_steps = [action.action for action in priority_actions[:3]]
+    if not next_steps:
+        next_steps = ["Review the detailed findings to identify quick wins."]
     
     return ExecutiveSummary(
         overall_message=overall_message,
         strengths=strengths,
         weaknesses=weaknesses,
-        next_steps=next_steps if next_steps else ["Continue monitoring and improving content quality"]
+        next_steps=next_steps,
     )
