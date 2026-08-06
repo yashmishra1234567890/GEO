@@ -12,7 +12,7 @@ def calculate_category_score(findings: List[Finding], max_score: float) -> float
     """Calculates final score for a category based on findings."""
     current_score = max_score
     for finding in findings:
-        current_score += finding.score_impact # score_impact is usually negative (e.g., -10.0)
+        current_score -= finding.deduction  # deduction is positive, we subtract it
     
     # Ensure score doesn't drop below 0
     return max(0.0, current_score)
@@ -20,7 +20,7 @@ def calculate_category_score(findings: List[Finding], max_score: float) -> float
 def calculate_overall_score(category_scores: List[CategoryScore]) -> Tuple[float, float]:
     """Sums up category scores to get the overall audit score."""
     overall = sum(cat.score for cat in category_scores)
-    max_possible = sum(cat.max_score for cat in category_scores)
+    max_possible = sum(cat.weight for cat in category_scores)
     return overall, max_possible
 
 IMPACT_ORDER = {"High": 1, "Medium": 2, "Low": 3}
