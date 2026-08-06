@@ -79,3 +79,14 @@ CITEABILITY = {
         r'[A-Z][a-zA-Z\s]+ is (a|an|the) ' # "X is a Y"
     ]
 }
+# ==========================================
+# ENTITY CLARITY CHECK
+# ==========================================
+ENTITY_CLARITY = {
+    # --- Deductions ---
+    "BUSINESS_NAME_DEDUCTION": 5.0,
+    "CONTACT_INFO_DEDUCTION": 8.0,
+    "ABOUT_CONTENT_DEDUCTION": 4.0,
+    "SCHEMA_DEDUCTION": 5.0,
+    "LOCATION_DEDUCTION": 3.0,
+}

@@ -2,53 +2,6 @@ import os
 from jinja2 import Environment, FileSystemLoader
 from src.models import AuditResult
 
-def generate_html_report(audit_result: AuditResult, output_dir: str = "output/reports") -> str:
-    """Renders the AuditResult into a standalone HTML file."""
-    
-    # Setup Jinja2
-    template_dir = os.path.join(os.path.dirname(__file__), "templates")
-    env = Environment(loader=FileSystemLoader(template_dir))
-    template = env.get_template("report.html.jinja")
-    
-    # Calculate percentages for UI progress bars
-    category_data = []
-    for cat in audit_result.category_scores:
-        pct = (cat.score / cat.weight * 100) if cat.weight > 0 else 0
-        category_data.append({
-            "name": cat.name,
-            "score": round(cat.score, 1),
-            "weight": cat.weight,
-            "percentage": round(pct),
-            "findings": cat.findings
-        })
-
-    # Render HTML
-    html_content = template.render(
-        url=audit_result.url,
-        timestamp=audit_result.timestamp.strftime("%B %d, %Y at %H:%M"),
-        overall_score=round(audit_result.overall_score, 1),
-        max_score=audit_result.max_possible_score,
-        overall_pct=round((audit_result.overall_score / audit_result.max_possible_score) * 100),
-        summary=audit_result.executive_summary,
-        categories=category_data,
-        duration=round(audit_result.duration_seconds, 2)
-    )
-    
-    # Save to file
-    os.makedirs(output_dir, exist_ok=True)
-    safe_url = audit_result.url.replace("https://", "").replace("http://", "").replace("/", "_")
-    filename = f"GEO_Audit_{safe_url}_{audit_result.timestamp.strftime('%Y%m%d_%H%M')}.html"
-    filepath = os.path.join(output_dir, filename)
-    
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(html_content)
-        
-    return filepath
-
-import os
-from jinja2 import Environment, FileSystemLoader
-from src.models import AuditResult
-
 def calculate_grade(score: float, max_score: float) -> str:
     pct = (score / max_score * 100) if max_score > 0 else 0
     if pct >= 95: return "A+"
@@ -95,6 +48,7 @@ def prepare_context(audit: AuditResult) -> dict:
     }
 
 def generate_html_report(audit: AuditResult, output_dir: str = "output/reports") -> str:
+    """Renders the AuditResult into a standalone HTML file."""
     template_dir = os.path.join(os.path.dirname(__file__), "templates")
     env = Environment(loader=FileSystemLoader(template_dir))
     template = env.get_template("report.html.jinja")

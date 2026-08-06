@@ -6,7 +6,7 @@ from typing import List, Dict, Optional
 from src.models import PageData, ContactInfo, SchemaMarkup
 from src.fetcher import FetchResult
 from src.cleaner import clean_dom
-from config.constants import MIN_PARAGRAPH_LENGTH, MAX_RAW_TEXT_LENGTH
+from src.config.constants import MIN_PARAGRAPH_LENGTH, MAX_RAW_TEXT_LENGTH
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +155,7 @@ def extract_page_data(fetch_result: FetchResult) -> PageData:
     word_count = len(raw_text.split())
     
     contact_info = extract_contact_info(clean_soup, raw_text)
-    semantic_tags_found = [tag for tag in ['main', 'article', 'section'] if clean_soup.find(tag)]
+    semantic_elements = [tag for tag in ['main', 'article', 'section'] if clean_soup.find(tag)]
 
     return PageData(
         url=fetch_result.final_url or fetch_result.url,
@@ -164,7 +164,7 @@ def extract_page_data(fetch_result: FetchResult) -> PageData:
         canonical_url=meta_details["canonical_url"],
         language=meta_details["language"],
         headings=headings,
-        semantic_tags_found=semantic_tags_found,
+        semantic_elements=semantic_elements,
         paragraphs=paragraphs,
         lists=lists,
         tables=tables,

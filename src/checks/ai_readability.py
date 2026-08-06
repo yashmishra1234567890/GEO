@@ -1,7 +1,7 @@
 from typing import List, Optional
 from src.checks.base import BaseCheck
 from src.models import PageData, Finding, Evidence, FixRecommendation
-from config.constants import AI_READABILITY as CFG
+from src.config.constants import AI_READABILITY as CFG
 
 
 class AIReadabilityCheck(BaseCheck):
