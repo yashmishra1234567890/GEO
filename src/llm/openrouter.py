@@ -78,22 +78,26 @@ class OpenRouterClient:
         
         for attempt in range(retries):
             try:
-                logger.info(f"[LLM] Sending request to OpenRouter (attempt {attempt + 1}/{retries})...")
-                logger.info(f"[LLM] POST {self.BASE_URL}")
+                logger.info(f"[OPENROUTER] Sending HTTP request (attempt {attempt + 1}/{retries})...")
+                logger.info(f"[OPENROUTER] POST {self.BASE_URL}")
                 response = requests.post(
                     self.BASE_URL,
                     headers=headers,
                     json=payload,
                     timeout=timeout,
                 )
-                logger.info(f"[LLM] HTTP Status: {response.status_code}")
+                
+                # Log complete HTTP response
+                logger.info(f"[OPENROUTER] HTTP Status: {response.status_code}")
+                logger.info(f"[OPENROUTER] Response headers: {dict(response.headers)}")
+                logger.info(f"[OPENROUTER] Response body: {response.text}")
                 
                 response.raise_for_status()
                 
                 data = response.json()
                 content = data["choices"][0]["message"]["content"]
-                logger.info("[LLM] Response received.")
-                logger.info(f"[LLM] Response content length: {len(content)} chars")
+                logger.info("[OPENROUTER] Response received")
+                logger.info(f"[OPENROUTER] Response content length: {len(content)} chars")
                 return content.strip()
                 
             except requests.exceptions.Timeout:
