@@ -18,7 +18,7 @@ class OpenRouterClient:
     
     BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
     
-    def __init__(self, api_key: Optional[str] = None, default_model: str = "openai/gpt-4o-mini"):
+    def __init__(self, api_key: Optional[str] = None, default_model: str = "nvidia/nemotron-3-ultra-550b-a55b:free"):
         self.api_key = api_key or os.getenv("OPENROUTER_API_KEY")
         self.default_model = default_model
         
@@ -71,10 +71,12 @@ class OpenRouterClient:
             ],
             "temperature": temperature,
             "max_tokens": max_tokens,
+            "reasoning": {"enabled": True},
         }
         
         logger.info("[LLM] Creating request...")
         logger.info(f"[LLM] Request payload size: {len(str(payload))} bytes")
+        logger.debug(f"[LLM] Final request payload: {payload}")
         
         for attempt in range(retries):
             try:
