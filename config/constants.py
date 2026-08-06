@@ -3,6 +3,8 @@
 # ==========================================
 FETCH_TIMEOUT = 15
 MAX_RETRIES = 3
+MAX_REDIRECTS = 5
+ALLOWED_CONTENT_TYPES = ['text/html', 'application/xhtml+xml']
 
 # ==========================================
 # EXTRACTOR SETTINGS
