@@ -46,10 +46,12 @@ def generate_executive_summary(
     Generates the executive summary using LLM.
     Falls back to heuristic if LLM is unavailable.
     """
+    logger.info("[ANALYSIS] Entered generate_executive_summary()")
+    
     client = get_client()
     
-    logger.info("[LLM] generate_executive_summary called")
-    logger.info(f"[LLM] use_llm check: client.is_available={client.is_available}")
+    logger.info(f"[ANALYSIS] Client created, is_available={client.is_available}")
+    logger.info(f"[ANALYSIS] API key in client: {'YES' if client.api_key else 'NO'}")
     
     if client.is_available:
         try:
@@ -71,21 +73,22 @@ def generate_executive_summary(
                 priority_actions=actions_text or "  No critical fixes identified.",
             )
             
-            logger.info("[LLM] Creating request...")
-            logger.info(f"[LLM] Prompt length: {len(prompt)} chars")
+            logger.info(f"[ANALYSIS] Prompt length: {len(prompt)} chars")
+            logger.info("[ANALYSIS] Calling client.chat_json()...")
             result = client.chat_json(prompt, system_prompt=EXECUTIVE_SUMMARY_SYSTEM)
             
             if result:
-                logger.info("[LLM] Response received.")
-                logger.info("[LLM] Executive Summary generated.")
-                logger.info("[LLM] Returning LLM summary")
+                logger.info("[ANALYSIS] Response received from LLM.")
+                logger.info("[ANALYSIS] Returning LLM summary")
                 return ExecutiveSummary(**result)
+            else:
+                logger.error("[ANALYSIS] LLM returned None, using fallback")
                 
         except Exception as e:
-            logger.exception(f"[LLM] LLM executive summary failed: {e}. Using heuristic fallback.")
+            logger.exception(f"[ANALYSIS] LLM executive summary failed: {e}")
     
     # Heuristic fallback
-    logger.warning("[LLM] Using heuristic fallback for executive summary.")
+    logger.error("[ANALYSIS] Using heuristic fallback for executive summary.")
     return _heuristic_summary(overall_score, max_score, category_scores, priority_actions)
 
 

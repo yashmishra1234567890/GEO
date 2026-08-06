@@ -112,8 +112,11 @@ def _generate_summary(
         logger.info("[PIPELINE] use_llm=True, attempting LLM summary")
         try:
             result = llm_generate_summary(url, overall_score, max_score, category_scores, priority_actions)
-            logger.info("[PIPELINE] LLM summary returned successfully")
-            return result
+            if result:
+                logger.info("[PIPELINE] LLM summary returned successfully")
+                return result
+            else:
+                logger.error("[PIPELINE] LLM summary returned None")
         except Exception as e:
             logger.exception(f"[PIPELINE] LLM summary failed: {e}. Falling back to heuristic.")
     

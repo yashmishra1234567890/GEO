@@ -18,7 +18,7 @@ class OpenRouterClient:
     
     BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
     
-    def __init__(self, api_key: Optional[str] = None, default_model: str = "openai/gpt-4o-mini"):
+    def __init__(self, api_key: Optional[str] = None, default_model: str = "nvidia/nemotron-3-ultra-550b-a55b:free"):
         self.api_key = api_key or os.getenv("OPENROUTER_API_KEY")
         self.default_model = default_model
         
@@ -48,7 +48,7 @@ class OpenRouterClient:
         Returns None if anything fails (never raises exceptions).
         """
         if not self.is_available:
-            logger.warning("[LLM] API key not available, skipping request.")
+            logger.error("[LLM] API key not available, skipping request.")
             return None
         
         logger.info("[LLM] Starting analysis...")
@@ -71,10 +71,12 @@ class OpenRouterClient:
             ],
             "temperature": temperature,
             "max_tokens": max_tokens,
+            "reasoning": {"enabled": True},
         }
         
         logger.info("[LLM] Creating request...")
         logger.info(f"[LLM] Request payload size: {len(str(payload))} bytes")
+        logger.debug(f"[LLM] Final request payload: {payload}")
         
         for attempt in range(retries):
             try:
@@ -95,7 +97,28 @@ class OpenRouterClient:
                 response.raise_for_status()
                 
                 data = response.json()
-                content = data["choices"][0]["message"]["content"]
+                logger.info(f"[LLM] Raw JSON:\n{__import__('json').dumps(data, indent=2)}")
+                
+                # Safer content extraction
+                choices = data.get("choices", [])
+                if not choices:
+                    logger.error("[LLM] No choices in response")
+                    return None
+                    
+                message = choices[0].get("message", {})
+                if not message:
+                    logger.error("[LLM] No message in choice")
+                    return None
+                    
+                content = message.get("content", "")
+                logger.info(f"[LLM] Assistant Content:\n{content}")
+                
+                if "reasoning" in message:
+                    logger.info(f"[LLM] Reasoning:\n{message['reasoning']}")
+                
+                if "reasoning_details" in message:
+                    logger.info("[LLM] reasoning_details received.")
+                
                 logger.info("[OPENROUTER] Response received")
                 logger.info(f"[OPENROUTER] Response content length: {len(content)} chars")
                 return content.strip()
@@ -103,17 +126,20 @@ class OpenRouterClient:
             except requests.exceptions.Timeout:
                 logger.error(f"[LLM] OpenRouter request timed out on attempt {attempt + 1}.")
                 if attempt == retries - 1:
+                    logger.exception("[LLM] All retries exhausted due to timeout")
                     return None
             except requests.exceptions.HTTPError as e:
                 logger.error(f"[LLM] OpenRouter HTTP error: {e.response.status_code} - {e.response.text}")
                 if attempt == retries - 1:
+                    logger.exception(f"[LLM] All retries exhausted due to HTTP error {e.response.status_code}")
                     return None
             except requests.exceptions.RequestException as e:
                 logger.error(f"[LLM] OpenRouter request failed: {e}")
                 if attempt == retries - 1:
+                    logger.exception("[LLM] All retries exhausted due to request exception")
                     return None
             except (KeyError, IndexError) as e:
-                logger.error(f"[LLM] Unexpected OpenRouter response structure: {e}")
+                logger.exception(f"[LLM] Unexpected OpenRouter response structure: {e}")
                 return None
         
         return None
@@ -125,11 +151,11 @@ class OpenRouterClient:
         """
         import json
         
-        logger.info("[LLM] chat_json called")
+        logger.info("[OPENROUTER] chat_json called")
         raw = self.chat(prompt, system_prompt=system_prompt or "Respond only in valid JSON. No markdown.", **kwargs)
         
         if raw is None:
-            logger.warning("[LLM] No response from chat(), returning None.")
+            logger.error("[OPENROUTER] No response from chat(), returning None.")
             return None
         
         # Strip markdown code fences if LLM adds them
@@ -142,9 +168,10 @@ class OpenRouterClient:
         
         try:
             result = json.loads(raw)
-            logger.info("[LLM] Response parsed successfully")
-            logger.info("[LLM] Executive Summary generated.")
+            logger.info("[OPENROUTER] Response parsed successfully")
+            logger.info("[OPENROUTER] Executive Summary generated.")
             return result
         except json.JSONDecodeError as e:
-            logger.error(f"[LLM] LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
+            logger.exception("[OPENROUTER] JSON parsing failed.")
+            logger.error(f"\n========== RAW RESPONSE ==========\n{raw}\n===============================\n")
             return None
