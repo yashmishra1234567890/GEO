@@ -1,0 +1,467 @@
+{
+  "version": "1.0.0",
+  "url": "https://example.com",
+  "timestamp": "2026-08-06T07:24:18.917118",
+  "duration_seconds": 0.0526423454284668,
+  "overall_score": 22.0,
+  "max_possible_score": 100.0,
+  "category_scores": [
+    {
+      "name": "AI Readability",
+      "weight": 40.0,
+      "score": 12.0,
+      "findings": [
+        {
+          "id": "fc4bfc9b",
+          "category": "AI Readability",
+          "title": "Missing H1 Tag",
+          "severity": "Critical",
+          "deduction": 10.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "H1",
+              "found": "No H1 tag found on the page.",
+              "expected": "Exactly one H1 tag summarizing the page content.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add a descriptive H1 tag",
+              "impact": "High",
+              "effort": "Low",
+              "priority": 1,
+              "explanation": "AI uses the H1 as the primary anchor to understand what this page is about. Without it, the page loses context.",
+              "copy_paste_code": "<h1>[Your Core Service] in [Your City/Target Audience]</h1>"
+            }
+          ]
+        },
+        {
+          "id": "2da6ffd2",
+          "category": "AI Readability",
+          "title": "Weak or Generic Page Title",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Title",
+              "found": "Title: ''",
+              "expected": "A descriptive title (10-60 chars) that clearly states the page's value.",
+              "snippet": "<title>...</title>"
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Rewrite page title",
+              "impact": "Medium",
+              "effort": "Low",
+              "priority": 2,
+              "explanation": "The title is the first thing AI reads. Generic titles like 'Home' or titles identical to H1 give zero context.",
+              "copy_paste_code": "<title>[Primary Keyword] — [Business Name]</title>"
+            }
+          ]
+        },
+        {
+          "id": "b506a306",
+          "category": "AI Readability",
+          "title": "Missing or Weak Meta Description",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Meta Description",
+              "found": "No meta description found.",
+              "expected": "A concise summary (120-160 chars) of the page.",
+              "snippet": "<meta name=\"description\" content=\"...\">"
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add a Meta Description",
+              "impact": "Medium",
+              "effort": "Low",
+              "priority": 2,
+              "explanation": "AI engines often use the meta description as a quick summary to decide whether the page is relevant.",
+              "copy_paste_code": "<meta name=\"description\" content=\"[Business Name] provides [Core Service] for [Target Audience] in [Location].\">"
+            }
+          ]
+        },
+        {
+          "id": "1df42837",
+          "category": "AI Readability",
+          "title": "Low Content Volume",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Content",
+              "found": "Only 11 words found on the page.",
+              "expected": "At least 150 words of substantive content.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Expand page content",
+              "impact": "High",
+              "effort": "Medium",
+              "priority": 3,
+              "explanation": "AI needs enough text to understand the context. Thin pages are often ignored in retrieval.",
+              "copy_paste_code": "<!-- Add a paragraph explaining your service in detail -->"
+            }
+          ]
+        },
+        {
+          "id": "6d7d4599",
+          "category": "AI Readability",
+          "title": "Missing Semantic HTML Wrappers",
+          "severity": "Info",
+          "deduction": 3.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "HTML Structure",
+              "found": "No <main> or <article> tags found.",
+              "expected": "Core content wrapped in <main> or <article>.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add semantic HTML wrapper",
+              "impact": "Low",
+              "effort": "Low",
+              "priority": 4,
+              "explanation": "Semantic tags help AI distinguish main content from navigation, footers, and sidebars.",
+              "copy_paste_code": "<main>\n  <!-- Your core content here -->\n</main>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entity Clarity",
+      "weight": 35.0,
+      "score": 10.0,
+      "findings": [
+        {
+          "id": "58c975df",
+          "category": "Entity Clarity",
+          "title": "Missing Clear Business Identity",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Title/H1",
+              "found": "No clear business name or type indicator found.",
+              "expected": "Business name or type should appear in title or main heading.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add business name to page title or H1",
+              "impact": "High",
+              "effort": "Low",
+              "priority": 2,
+              "explanation": "AI needs to understand what business this page represents. Without a clear business name, entity association is weak.",
+              "copy_paste_code": "<title>[Business Name] - [Core Service]</title>"
+            }
+          ]
+        },
+        {
+          "id": "9037cb74",
+          "category": "Entity Clarity",
+          "title": "Incomplete Contact Information",
+          "severity": "Critical",
+          "deduction": 8.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Contact Info",
+              "found": "Missing: business name, phone number, email address, physical address",
+              "expected": "Complete NAP (Name, Address, Phone) plus email.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add complete contact information",
+              "impact": "High",
+              "effort": "Low",
+              "priority": 1,
+              "explanation": "Local businesses must have complete NAP data for AI to trust and cite them. Missing contact info signals low credibility.",
+              "copy_paste_code": "<div class='contact-info'>\n  <p><strong>Business Name:</strong> [Your Business]</p>\n  <p><strong>Address:</strong> [123 Main St, City, State ZIP]</p>\n  <p><strong>Phone:</strong> [(555) 123-4567]</p>\n  <p><strong>Email:</strong> [info@yourbusiness.com]</p>\n</div>"
+            }
+          ]
+        },
+        {
+          "id": "dc2464e6",
+          "category": "Entity Clarity",
+          "title": "Missing Business Context",
+          "severity": "Warning",
+          "deduction": 4.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Page Content",
+              "found": "No 'About' section or service description detected.",
+              "expected": "Clear description of who you are and what you offer.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add about section or service description",
+              "impact": "Medium",
+              "effort": "Medium",
+              "priority": 2,
+              "explanation": "AI needs context about the business to answer queries. Pages without clear 'who/what' information are less useful.",
+              "copy_paste_code": "<section id='about'>\n  <h2>About [Business Name]</h2>\n  <p>We provide [core service] to [target audience] in [location]. With [X] years of experience...</p>\n</section>"
+            }
+          ]
+        },
+        {
+          "id": "583a64c3",
+          "category": "Entity Clarity",
+          "title": "Missing Structured Data (Schema.org)",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Schema Markup",
+              "found": "No JSON-LD schema markup detected on the page.",
+              "expected": "LocalBusiness or Organization schema with NAP data.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add LocalBusiness schema markup",
+              "impact": "High",
+              "effort": "Medium",
+              "priority": 2,
+              "explanation": "Schema markup helps AI engines extract structured facts about your business. Without it, AI must parse unstructured HTML.",
+              "copy_paste_code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LocalBusiness\",\n  \"name\": \"[Business Name]\",\n  \"address\": {\n    \"@type\": \"PostalAddress\",\n    \"streetAddress\": \"123 Main St\",\n    \"addressLocality\": \"City\",\n    \"addressRegion\": \"State\",\n    \"postalCode\": \"12345\"\n  },\n  \"telephone\": \"(555) 123-4567\"\n}\n</script>"
+            }
+          ]
+        },
+        {
+          "id": "07c3ae29",
+          "category": "Entity Clarity",
+          "title": "Missing Geographic Context",
+          "severity": "Info",
+          "deduction": 3.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Page Content",
+              "found": "No geographic/location references detected.",
+              "expected": "Mention service areas, city, or region.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add location/service area information",
+              "impact": "Medium",
+              "effort": "Low",
+              "priority": 3,
+              "explanation": "For local businesses, AI needs to know your service area to answer location-based queries like '[service] near me'.",
+              "copy_paste_code": "<p>Proudly serving [City], [Neighborhood], and surrounding areas.</p>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Citeability",
+      "weight": 25.0,
+      "score": 0.0,
+      "findings": [
+        {
+          "id": "4a83b6c6",
+          "category": "Citeability",
+          "title": "No Structured Lists Found",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Lists",
+              "found": "Only 0 lists detected on the page.",
+              "expected": "At least 1 bulleted or numbered list.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add bulleted or numbered lists",
+              "impact": "Medium",
+              "effort": "Low",
+              "priority": 2,
+              "explanation": "Lists are easily extracted by AI engines. They signal clear, structured information that can be cited directly.",
+              "copy_paste_code": "<ul>\n  <li>[Key point 1]</li>\n  <li>[Key point 2]</li>\n  <li>[Key point 3]</li>\n</ul>"
+            }
+          ]
+        },
+        {
+          "id": "e106b836",
+          "category": "Citeability",
+          "title": "No Data Tables Found",
+          "severity": "Warning",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Tables",
+              "found": "No structured tables detected on the page.",
+              "expected": "At least one table with comparison or specification data.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add a data table for comparisons or specifications",
+              "impact": "Medium",
+              "effort": "Medium",
+              "priority": 2,
+              "explanation": "Tables are gold for AI extraction. They provide structured relationships between data points.",
+              "copy_paste_code": "<table>\n  <thead>\n    <tr><th>Feature</th><th>Option A</th><th>Option B</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Price</td><td>$X</td><td>$Y</td></tr>\n  </tbody>\n</table>"
+            }
+          ]
+        },
+        {
+          "id": "08b84a39",
+          "category": "Citeability",
+          "title": "Missing FAQ or Q&A Section",
+          "severity": "Warning",
+          "deduction": 6.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "FAQ",
+              "found": "No FAQ section detected and few questions in content.",
+              "expected": "Dedicated FAQ section or multiple Q&A pairs.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add an FAQ section with common questions",
+              "impact": "High",
+              "effort": "Medium",
+              "priority": 2,
+              "explanation": "AI engines love FAQ sections. They directly map to user queries and provide clean question-answer pairs for citation.",
+              "copy_paste_code": "<section id='faq'>\n  <h2>Frequently Asked Questions</h2>\n  <div class='question'>\n    <h3>What is [service]?</h3>\n    <p>[Clear answer]</p>\n  </div>\n</section>"
+            }
+          ]
+        },
+        {
+          "id": "c223281b",
+          "category": "Citeability",
+          "title": "Low Fact Density",
+          "severity": "Info",
+          "deduction": 5.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Content",
+              "found": "Only 0 factual data points detected (percentages, years, quantities).",
+              "expected": "At least 5 concrete facts or statistics.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add more specific data, statistics, and quantifiable claims",
+              "impact": "Medium",
+              "effort": "Medium",
+              "priority": 3,
+              "explanation": "AI prefers content with verifiable facts. Numbers, percentages, and specific data make content more citable and trustworthy.",
+              "copy_paste_code": "<p>Our service has helped <strong>500+ customers</strong> achieve <strong>30% better results</strong> in just <strong>90 days</strong>.</p>"
+            }
+          ]
+        },
+        {
+          "id": "474d869b",
+          "category": "Citeability",
+          "title": "No Clear Definitions Found",
+          "severity": "Info",
+          "deduction": 4.0,
+          "evidence": [
+            {
+              "page_url": "https://example.com/",
+              "element": "Content",
+              "found": "No definition patterns detected (e.g., 'X is a Y').",
+              "expected": "Clear definitions of key terms or concepts.",
+              "snippet": ""
+            }
+          ],
+          "fixes": [
+            {
+              "action": "Add definitions for industry terms or services",
+              "impact": "Low",
+              "effort": "Low",
+              "priority": 4,
+              "explanation": "Definitions help AI understand terminology and provide accurate answers to 'what is' questions.",
+              "copy_paste_code": "<h3>What is [Term]?</h3>\n<p>[Term] is a [type] that provides [benefit] for [audience].</p>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "executive_summary": {
+    "overall_message": "Your site needs significant work to be AI-search ready.",
+    "strengths": [],
+    "weaknesses": [
+      "AI Readability: 30%",
+      "Entity Clarity: 29%",
+      "Citeability: 0%"
+    ],
+    "next_steps": [
+      "Add a descriptive H1 tag",
+      "Add complete contact information",
+      "Add business name to page title or H1",
+      "Add LocalBusiness schema markup",
+      "Add an FAQ section with common questions"
+    ]
+  },
+  "pages_analyzed": [
+    {
+      "url": "https://example.com/",
+      "title": null,
+      "meta_description": null,
+      "canonical_url": null,
+      "language": null,
+      "headings": {
+        "h1": [],
+        "h2": [],
+        "h3": []
+      },
+      "semantic_elements": [],
+      "paragraphs": [],
+      "lists": [],
+      "tables": [],
+      "word_count": 11,
+      "schemas": [],
+      "contact_info": {
+        "name": null,
+        "address": null,
+        "phone": null,
+        "email": null
+      },
+      "raw_text": "\u001b.\u0002�ä¥j{SÖÚdî²gYÅE¸ \u0017¬|ýß[à¶ã²\u0001\u000fgWT£_´\u0017õ\u0006\u0014.¿À\u0002L<,c>G %8:\u0018© õÑÚ¦yU§p¬\u000e¡p®7±1Íc�Ð±-Ø/¾\u0011­aà¦pR&uèÛ.ÑmáÐ·l\u0004FD~\u0004¤¨Àz¯*[@ øÊr,©áb;áýÆwÃøJáÛ\\Ë937\\Z8mòÓðæ¶=æ\b4Yº?\u0011 .'q»ÙÜ\u001aë¡ÕÛÿ ù7uT}ß6«Ë?Ý\u001aÑzA·,£\u0018_ï\u000f8^ë]\\q\u0019}Üªl5nÑw8v#\u000fÛ\u0010&¼;À42BHåÔ²\u001a$ XVà\u0015e\u000e¢o0¼»GN\u0012ÎÀvÎÆÕ8ú£ ~·öÇÛz-¤´JÃ{- ×7]:|2 m\u001a\u0018m�::B*ºá×ÑÚ\u0006g",
+      "is_access_blocked": false,
+      "error_message": null
+    }
+  ],
+  "errors": []
+}
