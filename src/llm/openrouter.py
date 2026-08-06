@@ -1,7 +1,11 @@
 import requests
 import logging
 import os
+from dotenv import load_dotenv
 from typing import Optional, Dict, Any
+
+# Load environment variables from .env file
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +24,8 @@ class OpenRouterClient:
         
         if not self.api_key:
             logger.warning("OPENROUTER_API_KEY not set. LLM features will use heuristic fallback.")
+        else:
+            logger.info("[LLM] API key loaded: YES")
     
     @property
     def is_available(self) -> bool:
@@ -33,13 +39,17 @@ class OpenRouterClient:
         temperature: float = 0.1,
         max_tokens: int = 1000,
         timeout: int = 30,
+        retries: int = 3,
     ) -> Optional[str]:
         """
         Sends a prompt to OpenRouter and returns the raw text response.
         Returns None if anything fails (never raises exceptions).
         """
         if not self.is_available:
+            logger.warning("[LLM] API key not available, skipping request.")
             return None
+        
+        logger.info("[LLM] Starting analysis...")
         
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -59,31 +69,41 @@ class OpenRouterClient:
             "max_tokens": max_tokens,
         }
         
-        try:
-            response = requests.post(
-                self.BASE_URL,
-                headers=headers,
-                json=payload,
-                timeout=timeout,
-            )
-            response.raise_for_status()
-            
-            data = response.json()
-            content = data["choices"][0]["message"]["content"]
-            return content.strip()
-            
-        except requests.exceptions.Timeout:
-            logger.error("OpenRouter request timed out.")
-            return None
-        except requests.exceptions.HTTPError as e:
-            logger.error(f"OpenRouter HTTP error: {e.response.status_code} - {e.response.text}")
-            return None
-        except requests.exceptions.RequestException as e:
-            logger.error(f"OpenRouter request failed: {e}")
-            return None
-        except (KeyError, IndexError) as e:
-            logger.error(f"Unexpected OpenRouter response structure: {e}")
-            return None
+        logger.info("[LLM] Creating request...")
+        
+        for attempt in range(retries):
+            try:
+                logger.info(f"[LLM] Sending request (attempt {attempt + 1}/{retries})...")
+                response = requests.post(
+                    self.BASE_URL,
+                    headers=headers,
+                    json=payload,
+                    timeout=timeout,
+                )
+                response.raise_for_status()
+                
+                data = response.json()
+                content = data["choices"][0]["message"]["content"]
+                logger.info("[LLM] Response received.")
+                return content.strip()
+                
+            except requests.exceptions.Timeout:
+                logger.error(f"[LLM] OpenRouter request timed out on attempt {attempt + 1}.")
+                if attempt == retries - 1:
+                    return None
+            except requests.exceptions.HTTPError as e:
+                logger.error(f"[LLM] OpenRouter HTTP error: {e.response.status_code} - {e.response.text}")
+                if attempt == retries - 1:
+                    return None
+            except requests.exceptions.RequestException as e:
+                logger.error(f"[LLM] OpenRouter request failed: {e}")
+                if attempt == retries - 1:
+                    return None
+            except (KeyError, IndexError) as e:
+                logger.error(f"[LLM] Unexpected OpenRouter response structure: {e}")
+                return None
+        
+        return None
     
     def chat_json(self, prompt: str, system_prompt: str = None, **kwargs) -> Optional[Dict[str, Any]]:
         """
@@ -95,6 +115,7 @@ class OpenRouterClient:
         raw = self.chat(prompt, system_prompt=system_prompt or "Respond only in valid JSON. No markdown.", **kwargs)
         
         if raw is None:
+            logger.warning("[LLM] No response from chat(), returning None.")
             return None
         
         # Strip markdown code fences if LLM adds them
@@ -106,7 +127,9 @@ class OpenRouterClient:
             raw = raw.strip()
         
         try:
-            return json.loads(raw)
+            result = json.loads(raw)
+            logger.info("[LLM] Executive Summary generated.")
+            return result
         except json.JSONDecodeError as e:
-            logger.error(f"LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
+            logger.error(f"[LLM] LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
             return None

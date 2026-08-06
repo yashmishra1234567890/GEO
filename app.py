@@ -1,10 +1,14 @@
 import streamlit as st
+from dotenv import load_dotenv
 from src.pipeline import run_audit
 from src.reporting.html_report import generate_html_report
 from src.reporting.json_export import export_json
 from ui.layout import setup_layout
 from ui.audit_form import render_audit_form
 from ui.tabs import render_results_tabs
+
+# Load environment variables from .env file
+load_dotenv()
 
 def main():
     setup_layout()
