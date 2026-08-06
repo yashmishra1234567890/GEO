@@ -52,6 +52,8 @@ class OpenRouterClient:
             return None
         
         logger.info("[LLM] Starting analysis...")
+        logger.info(f"[LLM] API key detected: {self.api_key[:10]}..." if self.api_key else "[LLM] No API key")
+        logger.info(f"[LLM] Using model: {model or self.default_model}")
         
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -72,21 +74,26 @@ class OpenRouterClient:
         }
         
         logger.info("[LLM] Creating request...")
+        logger.info(f"[LLM] Request payload size: {len(str(payload))} bytes")
         
         for attempt in range(retries):
             try:
-                logger.info(f"[LLM] Sending request (attempt {attempt + 1}/{retries})...")
+                logger.info(f"[LLM] Sending request to OpenRouter (attempt {attempt + 1}/{retries})...")
+                logger.info(f"[LLM] POST {self.BASE_URL}")
                 response = requests.post(
                     self.BASE_URL,
                     headers=headers,
                     json=payload,
                     timeout=timeout,
                 )
+                logger.info(f"[LLM] HTTP Status: {response.status_code}")
+                
                 response.raise_for_status()
                 
                 data = response.json()
                 content = data["choices"][0]["message"]["content"]
                 logger.info("[LLM] Response received.")
+                logger.info(f"[LLM] Response content length: {len(content)} chars")
                 return content.strip()
                 
             except requests.exceptions.Timeout:
@@ -114,6 +121,7 @@ class OpenRouterClient:
         """
         import json
         
+        logger.info("[LLM] chat_json called")
         raw = self.chat(prompt, system_prompt=system_prompt or "Respond only in valid JSON. No markdown.", **kwargs)
         
         if raw is None:
@@ -130,6 +138,7 @@ class OpenRouterClient:
         
         try:
             result = json.loads(raw)
+            logger.info("[LLM] Response parsed successfully")
             logger.info("[LLM] Executive Summary generated.")
             return result
         except json.JSONDecodeError as e:

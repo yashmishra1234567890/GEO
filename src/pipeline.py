@@ -102,13 +102,19 @@ def _generate_summary(
 ) -> ExecutiveSummary:
     """Generate executive summary from audit results."""
     
+    logger.info(f"[PIPELINE] _generate_summary called with use_llm={use_llm}")
+    
     # Try LLM if enabled and available
     if use_llm:
+        logger.info("[PIPELINE] use_llm=True, attempting LLM summary")
         try:
-            return llm_generate_summary(url, overall_score, max_score, category_scores, priority_actions)
+            result = llm_generate_summary(url, overall_score, max_score, category_scores, priority_actions)
+            logger.info("[PIPELINE] LLM summary returned successfully")
+            return result
         except Exception as e:
-            logger.warning(f"LLM summary failed: {e}. Falling back to heuristic.")
+            logger.exception(f"[PIPELINE] LLM summary failed: {e}. Falling back to heuristic.")
     
+    logger.info("[PIPELINE] Using heuristic fallback")
     # Heuristic fallback (deterministic, no LLM required)
     return _heuristic_summary(overall_score, max_score, category_scores, priority_actions)
 

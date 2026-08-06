@@ -48,7 +48,8 @@ def generate_executive_summary(
     """
     client = get_client()
     
-    logger.info("[LLM] Starting analysis...")
+    logger.info("[LLM] generate_executive_summary called")
+    logger.info(f"[LLM] use_llm check: client.is_available={client.is_available}")
     
     if client.is_available:
         try:
@@ -71,15 +72,17 @@ def generate_executive_summary(
             )
             
             logger.info("[LLM] Creating request...")
+            logger.info(f"[LLM] Prompt length: {len(prompt)} chars")
             result = client.chat_json(prompt, system_prompt=EXECUTIVE_SUMMARY_SYSTEM)
             
             if result:
                 logger.info("[LLM] Response received.")
                 logger.info("[LLM] Executive Summary generated.")
+                logger.info("[LLM] Returning LLM summary")
                 return ExecutiveSummary(**result)
                 
         except Exception as e:
-            logger.error(f"[LLM] LLM executive summary failed: {e}. Using heuristic fallback.")
+            logger.exception(f"[LLM] LLM executive summary failed: {e}. Using heuristic fallback.")
     
     # Heuristic fallback
     logger.warning("[LLM] Using heuristic fallback for executive summary.")
