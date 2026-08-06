@@ -23,9 +23,11 @@ class OpenRouterClient:
         self.default_model = default_model
         
         if not self.api_key:
-            logger.warning("OPENROUTER_API_KEY not set. LLM features will use heuristic fallback.")
+            logger.warning("[LLM] OPENROUTER_API_KEY not set. LLM features will use heuristic fallback.")
+            logger.warning("[LLM] Get your API key from https://openrouter.ai/keys")
         else:
             logger.info("[LLM] API key loaded: YES")
+            logger.info(f"[LLM] API key prefix: {self.api_key[:15]}...")
     
     @property
     def is_available(self) -> bool:
