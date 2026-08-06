@@ -78,7 +78,10 @@ def run_audit(url: str, use_llm: bool = True) -> AuditResult:
     
     # 7. Generate Executive Summary
     priority_actions = get_priority_actions(all_findings)
+    
+    logger.info(f"[PIPELINE] About to call _generate_summary with use_llm={use_llm}")
     summary = _generate_summary(url, overall_score, max_possible_score, category_scores, priority_actions, use_llm)
+    logger.info(f"[PIPELINE] Returned from _generate_summary")
     
     return AuditResult(
         url=url,
